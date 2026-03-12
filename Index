@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Маршрут машиниста</title>
+<style>
+body{
+    font-family: Arial;
+    background:#eef2f5;
+    margin:0;
+    padding:20px;
+}
+h1{
+    text-align:center;
+}
+.container{
+    max-width:600px;
+    margin:auto;
+}
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+button{
+    width:100%;
+    padding:12px;
+    background:#1565C0;
+    color:white;
+    border:none;
+    border-radius:6px;
+    margin-top:5px;
+    cursor:pointer;
+}
+button.delete{
+    background:#c62828;
+}
+.card{
+    background:white;
+    padding:12px;
+    margin-top:10px;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+.stats{
+    background:#fff;
+    padding:10px;
+    margin-bottom:10px;
+    border-radius:10px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Маршрут машиниста</h1>
+<div class="stats" id="stats"></div>
+
+<input id="date" placeholder="Дата">
+<input id="attendance" placeholder="Явка">
+<input id="loco" placeholder="Локомотив">
+<input id="train" placeholder="Номер поезда">
+<input id="weight" placeholder="Вес поезда">
+<input id="axles" placeholder="Оси">
+<input id="length" placeholder="Условная длина">
+<input id="from" placeholder="Станция отправления">
+<input id="departure" placeholder="Время отправления">
+<input id="to" placeholder="Станция прибытия">
+<input id="arrival" placeholder="Время прибытия">
+<input id="kp" placeholder="К.П">
+<input id="locoReturn" placeholder="Сдача локомотива">
+<input id="totalReturn" placeholder="Общая сдача">
+<textarea id="notes" placeholder="Заметка"></textarea>
+
+<button onclick="addRoute()">Добавить маршрут</button>
+<div id="routes"></div>
+</div>
+
+<script>
+let routes = JSON.parse(localStorage.getItem("routes")) || []
+
+function addRoute() {
+    let route = {
+        date: document.getElementById("date").value,
+        attendance: document.getElementById("attendance").value,
+        loco: document.getElementById("loco").value,
+        train: document.getElementById("train").value,
+        weight: document.getElementById("weight").value,
+        axles: document.getElementById("axles").value,
+        length: document.getElementById("length").value,
+        from: document.getElementById("from").value,
+        departure: document.getElementById("departure").value,
+        to: document.getElementById("to").value,
+        arrival: document.getElementById("arrival").value,
+        kp: document.getElementById("kp").value,
+        locoReturn: document.getElementById("locoReturn").value,
+        totalReturn: document.getElementById("totalReturn").value,
+        notes: document.getElementById("notes").value
+    }
+
+    // Проверка обязательных полей
+    if(!route.date || !route.train || !route.from || !route.to){
+        alert("Заполните дату, номер поезда и станции отправления/прибытия!");
+        return;
+    }
+
+    routes.push(route)
+    save()
+
+    // Очистка полей
+    document.querySelectorAll("input, textarea").forEach(el => el.value = "")
+}
+
+function deleteRoute(index){
+    if(confirm("Вы точно хотите удалить этот маршрут?")){
+        routes.splice(index,1)
+        save()
+    }
+}
+
+function save(){
+    localStorage.setItem("routes", JSON.stringify(routes))
+    render()
+}
+
+function render(){
+    let list = document.getElementById("routes")
+    list.innerHTML = ""
+
+    routes.forEach((r,i)=>{
+        list.innerHTML += `
+        <div class="card">
+        <b>Дата: ${r.date}</b><br>
+        Явка: ${r.attendance}<br>
+        Локомотив: ${r.loco}<br>
+        Поезд: ${r.train}<br>
+        Вес: ${r.weight}<br>
+        Оси: ${r.axles}<br>
+        Условная длина: ${r.length}<br>
+        ${r.from} → ${r.to}<br>
+        Время отправления: ${r.departure}<br>
+        Время прибытия: ${r.arrival}<br>
+        К.П: ${r.kp}<br>
+        Сдача локомотива: ${r.locoReturn}<br>
+        Общая сдача: ${r.totalReturn}<br>
+        Заметка: ${r.notes}<br>
+        <button class="delete" onclick="deleteRoute(${i})">Удалить</button>
+        </div>
+        `
+    })
+
+    document.getElementById("stats").innerHTML = `Поездок: ${routes.length}`
+}
+
+render()
+</script>
+</body>
+</html>
